@@ -1,0 +1,66 @@
+## Interface: 30300
+## Title: |cff40dcc8Pathwatch|r Raid Tools
+## Author: Creado por Don Arequipa - Líder de la Comunidad Wargames
+## Notes: Raid tools with a threat meter at the core: threat meter, boss plans, raid notes, composition, rules, blessings, raid status, cooldowns, pull tracker, loot master, routes and much more. Merged with Wargames Raid Tools.
+## Notes-esES: Herramientas de banda con el medidor de amenaza como pieza central: medidor de amenaza con avisos y perfiles, planes de jefe, nota de banda, composición, reglas, bendiciones, estado de la banda, enfriamientos, quién tiró, vigías de combate, marcas, pizarra táctica, maestro despojador, rutas de mazmorra y mucho más. Incluye Wargames Raid Tools.
+## Notes-esMX: Herramientas de banda con el medidor de amenaza como pieza central: medidor de amenaza con avisos y perfiles, planes de jefe, nota de banda, composición, reglas, bendiciones, estado de la banda, enfriamientos, quién tiró, vigías de combate, marcas, pizarra táctica, maestro despojador, rutas de mazmorra y mucho más. Incluye Wargames Raid Tools.
+## Version: 3.0.4
+## X-License: Todos los derechos reservados (ver LICENCIA.txt)
+## IconTexture: Interface\AddOns\PathwatchRaidTools\Media\Logo
+## SavedVariables: PathwatchRaidToolsDB, WargamesRaidToolsDB
+## OptionalDeps: DBM-Core, EternalReapers, WargamesReglas, WargamesPallyPower, WargamesSuite, PathwatchBossLoot, RuleSeparator
+## X-Website: Comunidad Wargames
+## X-Credits: Ideas de KaderRaidTools, Kader's Raid Utilities, Invisus Raid Tools, PullTracker, Tacticator, BiSList, PhenomRaidTools, Nova Raid Companion, SylingTracker, ClassTactics, ClassTimer, Mythic Dungeon Tools y Radial Everything. Código y arte propios (mapas de Clásico y TBC: Atlas, GPL, en PathwatchRaidTools_Mapas). Herramientas de Wargames Raid Tools (código propio) incluidas desde la 3.0.0.
+
+Canal.lua
+Core\Core.lua
+Core\Util.lua
+Core\Datos.lua
+Core\Datos2.lua
+Core\Duenos.lua
+Core\Jefes.lua
+Core\Papeles.lua
+UI\Kit.lua
+UI\Extra.lua
+UI\Hub.lua
+Modules\Inicio.lua
+Modules\Agro.lua
+Modules\Pantallas.lua
+Modules\Planes.lua
+Modules\Rutas.lua
+Modules\Registro.lua
+Modules\MenuBanda.lua
+Modules\Estado.lua
+Modules\Utiles.lua
+Modules\Comercios.lua
+Modules\Botin.lua
+Modules\BotinExtra.lua
+Modules\BiS.lua
+Modules\Reclutar.lua
+Modules\Enfriamientos.lua
+Modules\Combate.lua
+Modules\Pull.lua
+Modules\Amenaza.lua
+Modules\Intentos.lua
+Modules\Eventos.lua
+Modules\Tacticas.lua
+Modules\Avisos.lua
+Modules\Clase.lua
+Modules\Temporizadores.lua
+Modules\Ruedas.lua
+Modules\Rastreador.lua
+Modules\Ajustes.lua
+
+# Herramientas que vienen de Wargames Raid Tools (fusionado en la 3.0.0)
+Wargames\Core.lua
+Wargames\Kit.lua
+Wargames\Panel.lua
+Wargames\Nota.lua
+Wargames\ComposicionDatos.lua
+Wargames\Composicion.lua
+Wargames\Reglas.lua
+Wargames\Bendiciones.lua
+Wargames\Versiones.lua
+Wargames\Marcas.lua
+Wargames\Pizarra.lua
+Wargames\Puente.lua

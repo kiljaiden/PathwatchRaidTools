@@ -1,0 +1,14 @@
+<Bindings>
+  <Binding name="PATHWATCHRT_TOGGLE" header="PATHWATCHRT">PathwatchRaidTools.Hub:Toggle()</Binding>
+  <Binding name="PATHWATCHRT_AGRO">PathwatchRT_AgroToggle()</Binding>
+  <Binding name="PATHWATCHRT_WRTNOTE">if PathwatchRaidTools then local W = WargamesRaidTools; if W and W.NoteFrame then W.NoteFrame:Toggle() end end</Binding>
+  <Binding name="PATHWATCHRT_RAIDMENU">PathwatchRaidTools.RaidMenu:Toggle()</Binding>
+  <Binding name="PATHWATCHRT_TACTIC1">PathwatchRaidTools.Tacticas:Quick(1)</Binding>
+  <Binding name="PATHWATCHRT_TACTIC2">PathwatchRaidTools.Tacticas:Quick(2)</Binding>
+  <Binding name="PATHWATCHRT_TACTIC3">PathwatchRaidTools.Tacticas:Quick(3)</Binding>
+  <Binding name="PATHWATCHRT_TACTIC4">PathwatchRaidTools.Tacticas:Quick(4)</Binding>
+  <Binding name="PATHWATCHRT_TACTIC5">PathwatchRaidTools.Tacticas:Quick(5)</Binding>
+  <Binding name="PATHWATCHRT_TACTIC6">PathwatchRaidTools.Tacticas:Quick(6)</Binding>
+  <Binding name="PATHWATCHRT_TACTIC7">PathwatchRaidTools.Tacticas:Quick(7)</Binding>
+  <Binding name="PATHWATCHRT_TACTIC8">PathwatchRaidTools.Tacticas:Quick(8)</Binding>
+</Bindings>

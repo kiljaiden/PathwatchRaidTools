@@ -1,0 +1,6 @@
+AUTORÍA Y LICENCIA — Pathwatch Raid Tools - Mapas
+Paquete preparado por Don Arequipa - Líder de la Comunidad Wargames (2026).
+
+Los datos no son del autor del addon. Proceden de:
+   Atlas, GPLv2 (ver LICENSE-Atlas-GPLv2.txt).
+Se distribuyen con esa licencia, que es la que manda en este paquete. Si lo compartes, conserva este aviso.

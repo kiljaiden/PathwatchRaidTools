@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: Pathwatch Raid Tools |cff40dcc8Mapas|r
+## Notes: Mapas de mazmorras y bandas de Clásico y Burning Crusade para las Rutas de mazmorra de Pathwatch Raid Tools (se carga solo al abrirlas).
+## Author: Don Arequipa - Líder de la Comunidad Wargames
+## Version: 1.0.0
+## Dependencies: PathwatchRaidTools
+## LoadOnDemand: 1
+## X-License: Mapas de Atlas 1.17 (GPL v2 o posterior), ver LICENSE-Atlas-GPLv2.txt y CREDITOS.md
+Mapas.lua

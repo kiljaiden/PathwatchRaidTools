@@ -9,7 +9,7 @@ El panel de control del líder de banda, con el medidor de amenaza como pieza ce
 ![versión](https://img.shields.io/badge/versión-3.0.4-blue) ![WoW](https://img.shields.io/badge/WoW-3.3.5a-orange) ![idioma](https://img.shields.io/badge/idioma-español-green)
 
 > [!NOTE]
-> Los archivos de descarga se subirán pronto. Esta página ya explica todo lo que ofrece el addon.
+> **[Descargar la versión 3.0.4](https://github.com/kiljaiden/PathwatchRaidTools/releases/latest)**
 
 ## Funciones
 
@@ -93,7 +93,7 @@ El panel de control del líder de banda, con el medidor de amenaza como pieza ce
 
 ## Instalación
 
-1. Descarga el archivo cuando esté disponible y descomprímelo.
+1. Descarga el ZIP de la [última versión](https://github.com/kiljaiden/PathwatchRaidTools/releases/latest) y descomprímelo.
 2. Copia estas carpetas en `World of Warcraft/Interface/AddOns`:
    - `PathwatchRaidTools`
    - `PathwatchRaidTools_Mapas`
