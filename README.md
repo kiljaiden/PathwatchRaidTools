@@ -11,6 +11,10 @@ El panel de control del líder de banda, con el medidor de amenaza como pieza ce
 > [!NOTE]
 > **[Descargar la versión 3.0.4](https://github.com/kiljaiden/PathwatchRaidTools/releases/latest)**
 
+<p align="center">
+  <img src="captura.png" alt="Pathwatch Raid Tools en el juego" width="900">
+</p>
+
 ## Funciones
 
 ### Medidor de amenaza
