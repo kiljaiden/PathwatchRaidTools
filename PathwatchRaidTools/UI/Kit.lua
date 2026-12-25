@@ -43,6 +43,20 @@ function UI.RefreshFonts()
   for fs, r in pairs(UI.fonts) do UI.SetFont(fs, r[1], r[2], r[3], r[4]) end
   P:Fire("FONTS_CHANGED")
 end
+--- Barras del Panel, las pantallas, los temporizadores y las ventanitas: todas con la textura elegida en Ajustes.
+UI.barras = setmetatable({}, { __mode = "k" })
+function UI.BarTex() local d = Letra(); return d and (d.barra or "") ~= "" and d.barra or P.MEDIA .. "Bar" end
+function UI.Barra(sb) UI.barras[sb] = true; sb:SetStatusBarTexture(UI.BarTex()); return sb end
+function UI.RefreshBars()
+  for sb in pairs(UI.barras) do
+    local r, g, b, a = sb:GetStatusBarColor(); sb:SetStatusBarTexture(UI.BarTex()); if r then sb:SetStatusBarColor(r, g, b, a) end
+  end
+end
+function UI.BarList()
+  local list, LSM = { { "", "La del Panel" } }, LibStub and LibStub("LibSharedMedia-3.0", true)
+  for _, n in ipairs(LSM and LSM:List("statusbar") or {}) do local p = LSM:Fetch("statusbar", n); if p then list[#list + 1] = { p, n } end end
+  return list
+end
 --- Fuentes que se pueden elegir: las del juego y las de SharedMedia si está.
 function UI.FontList(withPanel)
   local list, seen = {}, {}

@@ -6,10 +6,10 @@
 
 El panel de control del líder de banda, con el medidor de amenaza como pieza central.
 
-![versión](https://img.shields.io/badge/versión-3.0.4-blue) ![WoW](https://img.shields.io/badge/WoW-3.3.5a-orange) ![idioma](https://img.shields.io/badge/idioma-español-green)
+![versión](https://img.shields.io/badge/versión-3.1.0-blue) ![WoW](https://img.shields.io/badge/WoW-3.3.5a-orange) ![idioma](https://img.shields.io/badge/idioma-español-green)
 
 > [!NOTE]
-> **[Descargar la versión 3.0.4](https://github.com/kiljaiden/PathwatchRaidTools/releases/latest)**
+> **[Descargar la versión 3.1.0](https://github.com/kiljaiden/PathwatchRaidTools/releases/latest)**
 
 <p align="center">
   <img src="captura.png" alt="Pathwatch Raid Tools en el juego" width="900">

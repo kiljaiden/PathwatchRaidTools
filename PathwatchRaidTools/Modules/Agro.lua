@@ -730,3 +730,33 @@ P:OnLoad(function()
   end
 end)
 P:Listen("FONTS_CHANGED", function() if A.Apply then A:Apply() end end)
+
+-- Sitios de las ventanas flotantes: JaidenUI+ los lee y los reparte para que nada se pise.
+-- Cada uno: { id, nombre, ctx = "siempre"|"banda"|"jcj"|"mundo", w, h, marco(), esc(), leer(), poner(pos) }; pos = { punto, relativo, x, y } o nil (de serie)
+do
+	local E = _G.WargamesEstilo or {}; _G.WargamesEstilo = E; E.sitios = E.sitios or {}
+	E.sitios.PathwatchRaidTools = function()
+		local l, db = {}, P.db
+		if not db then return l end
+		local function sitio(id, nombre, d, w, h, serie, pon, marco)
+			l[#l + 1] = { id = id, nombre = nombre, ctx = "banda", w = w, h = h, marco = marco or function() end, esc = function() return d.scale or 1 end,
+				leer = function() return d.point end, poner = function(p) d.point = p or { unpack(serie) }; pon() end }
+		end
+		sitio("agro", "Medidor de amenaza", db.agro, db.agro.width or 230, 200, DEFAULTS.point, function() A:Apply() end)
+		local M = P.modules or {}
+		local ev, mb = _G.PathwatchRT_Eventos, _G.PathwatchRT_MenuBanda
+		if db.eventos and ev and ev:IsShown() then
+			sitio("eventos", "Eventos en pantalla", db.eventos, db.eventos.width, db.eventos.lines * (db.eventos.size + 6), { "LEFT", "CENTER", 260, -40 }, function() ev:ClearAllPoints(); local p = db.eventos.point; ev:SetPoint(p[1], UIParent, p[2], p[3], p[4]) end)
+		end
+		if db.menu and mb and db.menu.shown then
+			sitio("menu", "Menú de banda", db.menu, mb:GetWidth(), mb:GetHeight(), { "TOP", "TOP", 0, -40 }, function() mb:Layout() end, function() return mb end)
+		end
+		for k, f in pairs(P.panels) do                              -- las ventanitas que tengas abiertas
+			if type(f) == "table" and f.d and f.d.shown and f.Apply and f.ResetPos then
+				l[#l + 1] = { id = "panel." .. k, nombre = f.opts and f.opts.title or k, ctx = "banda", w = f.d.width or 210, h = 120, marco = function() return f end, esc = function() return f.d.scale or 1 end,
+					leer = function() return f.d.point end, poner = function(p) if p then f.d.point = p; f:Apply() else f:ResetPos() end end }
+			end
+		end
+		return l
+	end
+end

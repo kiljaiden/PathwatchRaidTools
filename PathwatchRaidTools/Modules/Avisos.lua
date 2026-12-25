@@ -43,7 +43,7 @@ function P:Countdown(label, seconds, icon, onTick)
     barHolder:SetSize(260, 20); barHolder:SetPoint("TOP", 0, -220)
   end
   local b = CreateFrame("StatusBar", nil, barHolder)
-  b:SetSize(260, 20); b:SetStatusBarTexture(P.MEDIA .. "Bar"); b:SetStatusBarColor(C.accent[1], C.accent[2], C.accent[3])
+  b:SetSize(260, 20); UI.Barra(b); b:SetStatusBarColor(C.accent[1], C.accent[2], C.accent[3])
   b.bg = UI.Tex(b, "BACKGROUND", C.bg, 0.8); b.bg:SetAllPoints()
   b.edge = UI.Border(b, C.line)
   b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetSize(20, 20); b.icon:SetPoint("RIGHT", b, "LEFT", -2, 0); b.icon:SetTexture(icon or "Interface\\Icons\\INV_Misc_PocketWatch_01"); b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)

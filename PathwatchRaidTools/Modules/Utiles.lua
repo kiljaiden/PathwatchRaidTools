@@ -6,7 +6,7 @@
      · Avisos propios: durabilidad baja, poca munición y gema meta sin activar (al entrar y en el pase de lista).
      · Registro de combate automático en bandas (y mazmorras si quieres).
      · Aviso grande en el centro cuando alguien saca el tren de juguete en una banda.
-     · Ventana de tiradas: quién ha tirado los dados, ordenado, con los empates y los repetidos marcados. ]]
+     · Ventana de dados: qué objeto se tira, quién va ganando, la lista por puesto y los botones de tirar. ]]
 local _, ns = ...
 local P = ns.P
 local UI = P.UI
@@ -143,64 +143,197 @@ function UT:CombatLog()
 end
 
 -------------------------------------------------------------------------------
--- Tiradas
+-- Tiradas (3.1.0): qué objeto se tira, quién va ganando dicho con palabras, la lista por puesto y los botones de tirar.
+--   Principal 1-100, Secundaria 1-99, Codicia 1-98 (como Raid Roll Remix): manda la categoría y luego el número.
+--   Vale la primera tirada de cada uno; con otros números no cuenta y se dice por qué.
 -------------------------------------------------------------------------------
-local rolls, panel, rollTimer = {}, nil, nil
+local rolls, panel, rollTimer, item, auto = {}, nil, nil, nil, nil
 local ROLL = RANDOM_ROLL_RESULT and RANDOM_ROLL_RESULT:gsub("([%(%)%-])", "%%%1"):gsub("%%s", "(.+)"):gsub("%%d", "(%%d+)")
+local CAT = { [100] = { 1, "Principal" }, [99] = { 2, "Secundaria" }, [98] = { 3, "Codicia" } }
+local function Cat(r) return r.min == 1 and CAT[r.max] or nil end
+
+-- Desempate: quien empata arriba vuelve a tirar y sus tiradas nuevas se guardan aparte (e.des) para comparar en orden.
+local function Cmp(a, b)                       -- > 0 si a va delante
+  local x, y = a.cat and a.cat[1] or 9, b.cat and b.cat[1] or 9
+  if x ~= y then return y - x end
+  if a.value ~= b.value then return a.value - b.value end
+  for i = 1, math.max(#a.des, #b.des) do
+    local u, v = a.des[i] or 0, b.des[i] or 0
+    if u ~= v then return u - v end
+  end
+  return 0
+end
+--- ¿Le toca tirar el desempate? Sí, si está empatado arriba o si otro con su mismo número ya lo ha tirado.
+local function Breaks(e, list)
+  if not e.cat then return false end
+  local more, rival = false, false
+  for _, o in ipairs(list) do if o ~= e and o.cat then
+    if o.cat[1] < e.cat[1] or (o.cat == e.cat and o.value > e.value) then return false end
+    if o.cat == e.cat and o.value == e.value then rival = true; if #o.des > #e.des or Cmp(o, e) == 0 then more = true end end
+  end end
+  return rival and more
+end
+
+--- Lista ordenada (una entrada por jugador), quién va primero (varios si empatan) y si hay más de una categoría.
+local function Sorted()
+  local list, by, cats, mixed = {}, {}, nil, false
+  for _, r in ipairs(rolls) do
+    local e = by[r.name]
+    -- si la primera no valía (otros números), cuenta la primera que sí valga
+    if not e then e = { name = r.name, value = r.value, min = r.min, max = r.max, t = r.t, cat = Cat(r), n = 1, des = {} }; by[r.name] = e; list[#list + 1] = e
+    elseif Cat(r) and Breaks(e, list) then e.des[#e.des + 1] = r.value
+    else
+      e.n = e.n + 1
+      if not e.cat and Cat(r) then e.value, e.min, e.max, e.t, e.cat, e.n = r.value, r.min, r.max, r.t, Cat(r), 1 end
+    end
+  end
+  table.sort(list, function(a, b)
+    local c = Cmp(a, b)
+    if c ~= 0 then return c > 0 end
+    return a.t < b.t
+  end)
+  local top, first = {}, list[1]
+  for _, e in ipairs(list) do
+    if e.cat then if cats and cats ~= e.cat then mixed = true end; cats = cats or e.cat end
+    if first.cat and e.cat and Cmp(e, first) == 0 then top[#top + 1] = e end
+  end
+  return list, top, mixed, by
+end
+
+local function Named(name)
+  local u = P:UnitByName(name)
+  return P:ColorName(name, u and select(2, UnitClass(u)))
+end
+
+local BODY, ROWH = 102, 21
+local function Row(p, i)
+  local r = p.filas[i]
+  if r then return r end
+  r = CreateFrame("Frame", nil, p); r:SetHeight(ROWH - 1)
+  r:SetPoint("TOPLEFT", 6, -BODY - (i - 1) * ROWH); r:SetPoint("RIGHT", -6, 0)
+  r.bg = UI.Tex(r, "BACKGROUND", C.card, 0.7); r.bg:SetAllPoints()
+  r.pos = UI.Text(r, 11, C.dim); r.pos:SetPoint("LEFT", 4, 0); r.pos:SetWidth(18); r.pos:SetJustifyH("RIGHT")
+  r.v = UI.Text(r, 15, C.text, nil, nil, UI.NUM); r.v:SetPoint("RIGHT", -8, 0); r.v:SetWidth(34); r.v:SetJustifyH("RIGHT")
+  r.note = UI.Text(r, 10, C.dim); r.note:SetPoint("RIGHT", r.v, "LEFT", -4, 0); r.note:SetJustifyH("RIGHT")
+  r.n = UI.Text(r, 12, C.text); r.n:SetPoint("LEFT", 28, 0); r.n:SetPoint("RIGHT", r.note, "LEFT", -4, 0); r.n:SetHeight(14); r.n:SetJustifyH("LEFT")
+  p.filas[i] = r
+  return r
+end
+
 local function Panel()
   if panel then return panel end
   panel = UI.Floating("tiradas", {
-    title = "Tiradas", icon = "Interface\\Buttons\\UI-GroupLoot-Dice-Up", width = 220, maxRows = 15, point = { "CENTER", "CENTER", -300, 100 },
-    tip = { "Quién ha tirado los dados.", "Verde: la más alta; naranja: empate; rojo: ha tirado más de una vez o fuera de 1-100." },
+    title = "Dados", icon = "Interface\\Buttons\\UI-GroupLoot-Dice-Up", width = 290, maxRows = 10, point = { "CENTER", "CENTER", -300, 100 },
     menu = function(_, items)
-      items[#items + 1] = { text = "Vaciar", func = function() wipe(rolls); UT:DrawRolls() end }
-      items[#items + 1] = { text = "Anunciar el ganador", func = function() UT:AnnounceRoll() end }
+      items[#items + 1] = { text = "Empezar de nuevo", func = function() UT:NewRound() end }
+      items[#items + 1] = { text = "Decir quién gana", func = function() UT:AnnounceRoll() end }
     end,
-    empty = "Nadie ha tirado todavía.",
   })
-  function panel:Refresh() UT:DrawRolls() end
-  return panel
+  local p = panel
+  if p.d.width < 290 then p.d.width = 290; p:SetWidth(290) end      -- la de antes era más estrecha
+  p.empty:SetText(""); p.filas = {}
+  -- qué se tira
+  p.obj = CreateFrame("Button", nil, p); p.obj:SetPoint("TOPLEFT", 6, -25); p.obj:SetPoint("RIGHT", -6, 0); p.obj:SetHeight(32)
+  p.obj.icon = p.obj:CreateTexture(nil, "ARTWORK"); p.obj.icon:SetSize(30, 30); p.obj.icon:SetPoint("LEFT"); p.obj.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  p.obj.t = UI.Text(p.obj, 12, C.text); p.obj.t:SetPoint("TOPLEFT", p.obj.icon, "TOPRIGHT", 7, -2); p.obj.t:SetPoint("RIGHT"); p.obj.t:SetHeight(14); p.obj.t:SetJustifyH("LEFT")
+  p.obj.s = UI.Text(p.obj, 10, C.dim); p.obj.s:SetPoint("BOTTOMLEFT", p.obj.icon, "BOTTOMRIGHT", 7, 2)
+  p.obj:SetScript("OnEnter", function(s) if item then GameTooltip:SetOwner(s, "ANCHOR_LEFT"); GameTooltip:SetHyperlink(item); GameTooltip:Show() end end)
+  p.obj:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  -- quién va ganando
+  p.res = CreateFrame("Frame", nil, p); p.res:SetPoint("TOPLEFT", 6, -61); p.res:SetPoint("RIGHT", -6, 0); p.res:SetHeight(37)
+  p.res.bg = UI.Tex(p.res, "BACKGROUND", C.card, 1); p.res.bg:SetAllPoints()
+  p.res.bar = UI.Tex(p.res, "BORDER", C.good, 1); p.res.bar:SetPoint("TOPLEFT"); p.res.bar:SetPoint("BOTTOMLEFT"); p.res.bar:SetWidth(3)
+  p.res.l = UI.Text(p.res, 10, C.dim); p.res.l:SetPoint("TOPLEFT", 10, -5)
+  p.res.t = UI.Text(p.res, 14, C.text); p.res.t:SetPoint("BOTTOMLEFT", 10, 5); p.res.t:SetPoint("RIGHT", -6, 0); p.res.t:SetHeight(16); p.res.t:SetJustifyH("LEFT")
+  p.more = UI.Text(p, 10, C.dim)
+  -- botones
+  p.main = UI.Button(p, "Principal (1-100)", 100, 24, "primary", function() RandomRoll(1, 100) end)
+  p.off = UI.Button(p, "Secundaria (1-99)", 100, 24, "ghost", function() RandomRoll(1, 99) end)
+  p.say = UI.Button(p, "Decir quién gana", 100, 22, "ghost", function() UT:AnnounceRoll() end)
+  p.new = UI.Button(p, "Empezar de nuevo", 100, 22, "ghost", function() UT:NewRound() end)
+  p.main.tip = { "Lo quiero para mi especialización", "Tira un dado de 1 a 100. Gana a cualquier Secundaria." }
+  p.off.tip = { "Lo quiero para la segunda especialización", "Tira un dado de 1 a 99. Solo gana si nadie tira por Principal." }
+  p.say.tip = { "Decir quién gana", "Lo escribe en el chat del grupo o la banda. Si hay empate, pide que vuelvan a tirar." }
+  p.new.tip = { "Empezar de nuevo", "Borra la lista para el siguiente objeto. Solo cambia tu ventana." }
+  function p:Refresh() UT:DrawRolls() end
+  return p
 end
-local function Sorted()
-  local list, seen, count = {}, {}, {}
-  for _, r in ipairs(rolls) do count[r.name] = (count[r.name] or 0) + 1 end
-  for _, r in ipairs(rolls) do if not seen[r.name] then seen[r.name] = true; list[#list + 1] = r end end
-  table.sort(list, function(a, b) if a.value ~= b.value then return a.value > b.value end return a.t < b.t end)
-  return list, count
-end
+
 function UT:DrawRolls()
   local p = Panel()
-  local list, count = Sorted()
-  local lines = {}
-  local top = list[1] and list[1].value
-  local ties = 0
-  for _, r in ipairs(list) do if r.value == top then ties = ties + 1 end end
-  for i, r in ipairs(list) do
-    local bad = count[r.name] > 1 or r.min ~= 1 or r.max ~= 100
-    local col = bad and { 1, 0.4, 0.4 } or (r.value == top and (ties > 1 and { 1, 0.74, 0.26 } or { 0.36, 0.86, 0.46 }) or { 0.85, 0.88, 0.92 })
-    local u = P:UnitByName(r.name)
-    lines[#lines + 1] = { P:ColorName(r.name, u and select(2, UnitClass(u))) .. (bad and " |cffff6666*|r" or ""), tostring(r.value), col[1], col[2], col[3],
-      tip = { r.name, ("%d (%d-%d)"):format(r.value, r.min, r.max), count[r.name] > 1 and ("Ha tirado %d veces: vale la primera."):format(count[r.name]) or nil } }
+  local list, top, mixed, by = Sorted()
+  -- objeto
+  local name, _, q, _, _, _, _, _, _, tex = nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
+  if item then name, _, q, _, _, _, _, _, _, tex = GetItemInfo(item) end
+  p.obj.icon:SetTexture(tex or (item and GetItemIcon and GetItemIcon(tonumber(item:match("item:(%d+)")) or 0)) or "Interface\\Buttons\\UI-GroupLoot-Dice-Up")
+  p.obj.t:SetText(item and (item:match("|c%x+|Hitem:.-|h(%[.-%])|h|r") and item) or "Tirada de dados")
+  local size = math.max(1, GetNumRaidMembers() > 0 and GetNumRaidMembers() or GetNumPartyMembers() + 1)
+  p.obj.s:SetText(size > 1 and ("Han tirado %d de %d"):format(#list, size) or (#list == 1 and "Ha tirado 1" or ("Han tirado %d"):format(#list)))
+  -- resultado
+  local col, l, t = C.dim, "", ""
+  if #list == 0 then l, t = "NADIE HA TIRADO TODAVÍA", "Pulsa un botón de abajo para tirar"
+  elseif #top == 0 then l, t = "NINGUNA TIRADA CUENTA", "Hay que tirar de 1 a 100 o de 1 a 99"
+  elseif #top == 1 then col, l, t = C.good, "VA GANANDO", ("%s con un |cffffffff%d|r"):format(Named(top[1].name), top[1].value)
+  else
+    local n = {}; for i, e in ipairs(top) do n[i] = Named(e.name) end
+    col, l, t = C.warn, ("EMPATE A %d: TIENEN QUE VOLVER A TIRAR"):format(top[1].value), table.concat(n, " y ")
   end
-  p:SetLines(lines)
-  p.head.right:SetText(#list > 0 and tostring(#list) or "")
+  p.res.bar:SetVertexColor(col[1], col[2], col[3]); p.res.l:SetTextColor(col[1], col[2], col[3]); p.res.l:SetText(l); p.res.t:SetText(t)
+  UI.SetFont(p.res.t, #list == 0 and 12 or 14, "")
+  -- lista
+  local shown = math.min(#list, p.d.maxRows)
+  for i = 1, shown do
+    local e, r = list[i], Row(p, i)
+    local win = false; for _, x in ipairs(top) do if x == e then win = true end end
+    r.pos:SetText(e.cat and (i .. ".") or "-"); r.n:SetText(Named(e.name)); r.v:SetText(e.value)
+    local notes = {}
+    if not e.cat then notes[1] = ("no cuenta: tiró %d-%d"):format(e.min, e.max)
+    else
+      if mixed or e.cat[1] > 1 then notes[1] = e.cat[2] end
+      if #e.des > 0 then notes[#notes + 1] = "desempate: " .. table.concat(e.des, ", ") elseif Breaks(e, list) then notes[#notes + 1] = "falta su desempate" end
+      if e.n > 1 then notes[#notes + 1] = "vale la primera" end
+    end
+    r.note:SetText(table.concat(notes, " · "))
+    local c = win and col or C.text; r.v:SetTextColor(c[1], c[2], c[3])
+    r.bg:SetVertexColor(win and col[1] * 0.35 or C.card[1], win and col[2] * 0.35 or C.card[2], win and col[3] * 0.35 or C.card[3], 0.7)
+    r:SetAlpha(e.cat and 1 or 0.55); r:Show()
+  end
+  for i = shown + 1, #p.filas do p.filas[i]:Hide() end
+  local y = BODY + shown * ROWH
+  UI.Shown(p.more, #list > shown)
+  if #list > shown then p.more:ClearAllPoints(); p.more:SetPoint("TOP", 0, -y - 1); p.more:SetText(("y %d más"):format(#list - shown)); y = y + 14 end
+  -- botones
+  local w = math.floor((p.d.width - 17) / 2)
+  local mine = by[P.player]
+  if mine and not mine.cat then mine = nil end
+  local again = mine and Breaks(mine, list)
+  p.main:SetText(again and "Desempatar (1-100)" or mine and ("Ya tiraste: " .. mine.value) or "Principal (1-100)")
+  UI.Enabled(p.main, not mine or again); UI.Enabled(p.off, not mine); UI.Enabled(p.say, #top > 0); UI.Enabled(p.new, #list > 0)
+  for i, b in ipairs({ p.main, p.off, p.say, p.new }) do
+    b:SetWidth(w); b:ClearAllPoints(); b:SetPoint("TOPLEFT", 6 + ((i - 1) % 2) * (w + 5), -y - 4 - (i > 2 and 28 or 0))
+  end
+  p.head.right:SetText("")
+  p:SetHeight(y + 60)
 end
 function UT:AnnounceRoll()
-  local list = Sorted()
-  if not list[1] then return end
-  local ties = {}
-  for _, r in ipairs(list) do if r.value == list[1].value then ties[#ties + 1] = r.name end end
-  if #ties > 1 then P:Say(("Empate a %d: %s. ¡Volved a tirar!"):format(list[1].value, table.concat(ties, ", ")), "GROUP")
-  else P:Say(("Gana %s con %d."):format(list[1].name, list[1].value), "GROUP") end
+  local list, top, mixed = Sorted()
+  if not top[1] then return end
+  local que = item and (" " .. item) or ""
+  if #top > 1 then
+    local n = {}; for i, e in ipairs(top) do n[i] = e.name end
+    P:Say(("Empate a %d%s: %s. ¡Volved a tirar!"):format(top[1].value, que, table.concat(n, ", ")), "GROUP")
+  else P:Say(("Gana%s: %s con %d%s."):format(que, top[1].name, top[1].value, (mixed or top[1].cat[1] > 1) and " (" .. top[1].cat[2] .. ")" or ""), "GROUP") end
 end
 -- (3.0.1) Ronda nueva: se vacían las tiradas de la anterior (antes se quedaban hasta 60 s sin tiradas y, como vale
 -- la primera de cada uno, en el objeto siguiente seguía saliendo la tirada vieja)
 local lastRoll, roundAt = 0, 0
-function UT:NewRound()
+function UT:NewRound(link)
   roundAt = GetTime()
-  if #rolls == 0 then return end
-  wipe(rolls)
-  if rollTimer then rollTimer:Cancel(); rollTimer = nil end
+  item = link
+  if #rolls > 0 then
+    wipe(rolls)
+    if rollTimer then rollTimer:Cancel(); rollTimer = nil end
+  end
   if panel then UT:DrawRolls() end
 end
 -- botín nuevo: ventana de botín, tirada del juego o un objeto anunciado por el líder, un ayudante o el maestro despojador
@@ -212,7 +345,7 @@ P:On("LOOT_OPENED", function()
   if GetNumLootItems() > 0 and sig ~= lastLoot then UT:NewRound() end   -- el mismo cadáver reabierto no cuenta
   lastLoot = sig
 end)
-P:On("START_LOOT_ROLL", function() if GetTime() - roundAt > 2 then UT:NewRound() end end)
+P:On("START_LOOT_ROLL", function(id) if GetTime() - roundAt > 2 then UT:NewRound(GetLootRollItemLink and GetLootRollItemLink(id) or nil) end end)
 local function Announcer(sender)
   if not sender or sender == "" then return false end
   local method, mlParty, mlRaid = GetLootMethod()
@@ -229,7 +362,7 @@ end
 for _, ev in ipairs({ "CHAT_MSG_RAID_WARNING", "CHAT_MSG_RAID_LEADER", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID", "CHAT_MSG_PARTY" }) do
   P:On(ev, function(msg, sender)
     if not msg or not msg:find("|Hitem:", 1, true) then return end
-    if ev == "CHAT_MSG_RAID_WARNING" or ev:find("_LEADER$") or Announcer(sender) then UT:NewRound() end
+    if ev == "CHAT_MSG_RAID_WARNING" or ev:find("_LEADER$") or Announcer(sender) then UT:NewRound(msg:match("|c%x+|Hitem:.-|h.-|h|r")) end
   end)
 end
 P:On("CHAT_MSG_SYSTEM", function(msg)
@@ -237,16 +370,20 @@ P:On("CHAT_MSG_SYSTEM", function(msg)
   local name, value, min, max = msg:match(ROLL)
   if not name then return end
   -- una pausa larga entre tiradas también abre ronda nueva
-  if #rolls > 0 and GetTime() - lastRoll > (mdb().rollsGap or 15) then wipe(rolls) end
+  if #rolls > 0 and GetTime() - lastRoll > (mdb().rollsGap or 15) then wipe(rolls); if lastRoll > roundAt then item = nil end end
   lastRoll = GetTime()
   table.insert(rolls, { name = name, value = tonumber(value), min = tonumber(min), max = tonumber(max), t = GetTime() })
-  if mdb().rollsAuto and P:InGroup() then Panel():Open() end
+  if mdb().rollsAuto and P:InGroup() and not Panel():IsShown() then auto = true; Panel():Open() end
   UT:DrawRolls()
   -- se vacía sola tras un rato sin tiradas
   if rollTimer then rollTimer:Cancel() end
-  rollTimer = P:After(mdb().rollsKeep or 60, function() wipe(rolls); if panel then UT:DrawRolls() end end)
+  rollTimer = P:After(mdb().rollsKeep or 60, function()
+    wipe(rolls); item = nil
+    if panel then UT:DrawRolls(); if auto then panel:Close() end end      -- si se abrió sola, se cierra sola
+    auto = nil
+  end)
 end)
-P:Slash({ "tiradas", "rolls" }, "abre la ventana de tiradas", function() Panel():Toggle(); UT:DrawRolls() end)
+P:Slash({ "tiradas", "rolls" }, "abre la ventana de tiradas", function() auto = nil; Panel():Toggle(); UT:DrawRolls() end)
 
 -------------------------------------------------------------------------------
 -- Página
@@ -296,9 +433,9 @@ function UT.build(page)
   toggle(cl, 16, -44, "combatLog", "Activarlo solo al entrar en una banda", 330)
   toggle(cl, 370, -44, "combatLogDungeons", "También en mazmorras", 250)
   local hint = UI.Text(cl, 10, C.dim); hint:SetPoint("TOPLEFT", 16, -74); hint:SetText("Guarda Logs\\WoWCombatLog.txt para subirlo a webs de análisis. Se apaga al salir si lo encendimos nosotros.")
-  local r = card("Tiradas", "Interface\\Buttons\\UI-GroupLoot-Dice-Up", 110)
+  local r = card("Dados", "Interface\\Buttons\\UI-GroupLoot-Dice-Up", 110)
   toggle(r, 16, -44, "rolls", "Apuntar las tiradas de dados", 260)
-  toggle(r, 300, -44, "rollsAuto", "Abrir la ventana al tirar alguien", 300)
+  toggle(r, 300, -44, "rollsAuto", "Abrir la ventana cuando alguien tira", 300)
   local ob = UI.Button(r, "Abrir", 80, 24, "ghost", function() Panel():Toggle(); UT:DrawRolls() end); ob:SetPoint("TOPRIGHT", -14, -10)
   local lk = UI.Label(r, "Vaciar tras (segundos)"); lk:SetPoint("TOPLEFT", 16, -76)
   local s3 = UI.Slider(r, 160, 15, 300, 15, mdb().rollsKeep, function(v) mdb().rollsKeep = v end); s3:SetPoint("TOPLEFT", 200, -78)

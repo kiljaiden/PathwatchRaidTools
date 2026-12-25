@@ -133,7 +133,7 @@ function B:StartRoll(kind)
   if not it then return end
   S.kind, S.open, S.rolls, S.rolled, S.winners, S.endAt = kind, true, {}, {}, {}, nil
   S.rollItem = it
-  if P.Utiles and P.Utiles.NewRound then P.Utiles:NewRound() end
+  if P.Utiles and P.Utiles.NewRound then P.Utiles:NewRound(it.link) end
   local msg = (self.ROLL_TEXT[kind]):format(it.link)
   if it.count > 1 then msg = msg .. (" (ganan las %d más altas)"):format(it.count) end
   if kind == "SR" then

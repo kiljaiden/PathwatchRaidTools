@@ -289,7 +289,7 @@ function B.build(page)
   mid:SetPoint("TOPLEFT", left, "TOPRIGHT", 14, 0); mid:SetPoint("BOTTOMRIGHT")
   page.title = UI.Text(mid, 15, C.text); page.title:SetPoint("TOPLEFT", 16, -14)
   page.bar = CreateFrame("StatusBar", nil, mid); page.bar:SetSize(220, 10); page.bar:SetPoint("TOPRIGHT", -16, -18)
-  page.bar:SetStatusBarTexture(P.MEDIA .. "Bar"); page.bar:SetStatusBarColor(C.accent[1], C.accent[2], C.accent[3]); page.bar:SetMinMaxValues(0, 1)
+  UI.Barra(page.bar); page.bar:SetStatusBarColor(C.accent[1], C.accent[2], C.accent[3]); page.bar:SetMinMaxValues(0, 1)
   page.bar.bg = UI.Tex(page.bar, "BACKGROUND", C.input, 1); page.bar.bg:SetAllPoints()
   page.barText = UI.Text(mid, 10, C.dim); page.barText:SetPoint("RIGHT", page.bar, "LEFT", -8, 0)
   local mb = UI.ButtonRow(mid, {

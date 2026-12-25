@@ -87,7 +87,7 @@ P.DEFAULTS = {
   force = {},        -- clave -> true para no ceder aunque esté el dueño
   activity = {},     -- últimos sucesos { t, icon, text }
   panels = {},
-  letra = { font = "", scale = 1 },   -- (3.0.0) fuente y tamaño de letra de todo el Panel ("" = la del juego)
+  letra = { font = "", scale = 1, barra = "" },   -- (3.0.0) fuente y tamaño de letra de todo el Panel ("" = la del juego)
 }
 local function merge(dst, src)
   for k, v in pairs(src) do

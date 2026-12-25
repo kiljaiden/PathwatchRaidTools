@@ -72,7 +72,8 @@ local function Quests()
           q.objectives[#q.objectives + 1] = { text = text or "", done = fin }
         end
         q.new = newQuests[title] and GetTime() - newQuests[title] < (mdb().newMins or 10) * 60
-        local link, item = GetQuestLogSpecialItemInfo and GetQuestLogSpecialItemInfo(i)
+        local link, item
+        if GetQuestLogSpecialItemInfo then link, item = GetQuestLogSpecialItemInfo(i) end
         if link then q.item = link; q.itemTex = item end
         table.insert(zones[header or "?"], q)
       end
@@ -200,7 +201,7 @@ local function Line(f, i)
   l.icon = l:CreateTexture(nil, "ARTWORK"); l.icon:SetSize(14, 14); l.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
   l.left = UI.Text(l, 11, C.text, "OUTLINE"); l.left:SetJustifyH("LEFT")
   l.right = UI.Text(l, 10, C.dim, "OUTLINE"); l.right:SetPoint("RIGHT", -4, 0); l.right:SetJustifyH("RIGHT")
-  l.bar = CreateFrame("StatusBar", nil, l); l.bar:SetStatusBarTexture(P.MEDIA .. "Bar"); l.bar:SetMinMaxValues(0, 1); l.bar:SetHeight(4)
+  l.bar = CreateFrame("StatusBar", nil, l); UI.Barra(l.bar); l.bar:SetMinMaxValues(0, 1); l.bar:SetHeight(4)
   l.bar:SetStatusBarColor(C.accent[1], C.accent[2], C.accent[3]); l.bar.bg = UI.Tex(l.bar, "BACKGROUND", C.input, 0.8); l.bar.bg:SetAllPoints()
   l.hl = UI.Tex(l, "BACKGROUND", C.accent, 0.12); l.hl:SetAllPoints(); l.hl:Hide()
   l:SetScript("OnEnter", function(self)

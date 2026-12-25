@@ -70,7 +70,7 @@ O.Conf = Conf
 
 local function MakeRow(f)
   local r = CreateFrame("Frame", nil, f)
-  r.bar = CreateFrame("StatusBar", nil, r); r.bar:SetStatusBarTexture(P.MEDIA .. "Bar"); r.bar:SetMinMaxValues(0, 1)
+  r.bar = CreateFrame("StatusBar", nil, r); UI.Barra(r.bar); r.bar:SetMinMaxValues(0, 1)
   r.bar.bg = r.bar:CreateTexture(nil, "BACKGROUND"); r.bar.bg:SetAllPoints(); r.bar.bg:SetTexture(UI.WHITE); r.bar.bg:SetVertexColor(0.05, 0.06, 0.08, 0.75)
   r.icon = r:CreateTexture(nil, "ARTWORK"); r.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
   r.text = r:CreateFontString(nil, "OVERLAY")

@@ -67,7 +67,7 @@ P:OnLogin(function() S:Minimap() end)
 -------------------------------------------------------------------------------
 function S.build(page)
   local g = UI.Card(page, "Panel", "Interface\\Icons\\INV_Misc_Gear_01")
-  g:SetPoint("TOPLEFT"); g:SetWidth(340); g:SetHeight(465)
+  g:SetPoint("TOPLEFT"); g:SetWidth(340); g:SetHeight(520)
   local d = P.db
   local l1 = UI.Label(g, "Tamaño"); l1:SetPoint("TOPLEFT", 16, -48)
   local s1 = UI.Slider(g, 200, 0.7, 1.3, 0.05, d.hub.scale or 1, function(v) d.hub.scale = v; P.Hub.frame:SetScale(v) end, function(v) return ("%d%%"):format(v * 100 + 0.5) end)
@@ -86,6 +86,9 @@ function S.build(page)
   s4:SetPoint("TOPLEFT", 16, -218)
   local h4 = UI.Text(g, 10, C.dim); h4:SetPoint("TOPLEFT", 16, -246); h4:SetPoint("RIGHT", -16, 0); h4:SetJustifyH("LEFT")
   h4:SetText("El medidor de amenaza, las pantallas de mensajes, los eventos y el rastreador tienen su propio tamaño; su fuente es esta salvo que les elijas otra. Con letras grandes, /reload recoloca mejor las páginas.")
+  local l5 = UI.Label(g, "Barras (temporizadores, pantallas y ventanitas)"); l5:SetPoint("TOPLEFT", 16, -386)
+  local f5 = UI.Choice(g, 200, UI.BarList, function() return d.letra.barra or "" end, function(v) d.letra.barra = v; UI.RefreshBars() end)
+  f5:SetPoint("TOPLEFT", 16, -402)
   local t = UI.Toggle(g, "Botón en el minimapa", nil, function() return not d.minimap.hide end, function(v) d.minimap.hide = not v; S:Minimap() end)
   t:SetPoint("TOPLEFT", 16, -280); t:SetPoint("RIGHT", -16, 0)
   local bs = UI.ButtonRow(g, {
@@ -153,4 +156,28 @@ function S.show(page)
   local list = {}
   for _, mod in ipairs(P.modules) do if not mod.core and not mod.hidden then list[#list + 1] = mod end end
   page.mods:SetData(list)
+end
+
+-- Registro común de estilo (lo administra JaidenUI+). "" y 1 son los valores de serie.
+do
+	local E = _G.WargamesEstilo or {}; _G.WargamesEstilo = E; E.addons = E.addons or {}
+	E.addons["PathwatchRaidTools"] = {
+		claves = function() return { font = true, letra = true, barra = true, escala = true } end,
+		leer = function()
+			local d = P.db; if not d then return end
+			return { font = d.letra.font or "", letra = d.letra.scale or 1, barra = d.letra.barra or "", escala = d.hub.scale or 1 }
+		end,
+		poner = function(t)
+			local d = P.db; if not d then return end
+			if t.font then d.letra.font = t.font end
+			if t.letra then d.letra.scale = t.letra end
+			if t.barra then
+				d.letra.barra = t.barra
+				if P.db.agro then P.db.agro.texture = UI.BarTex() end      -- el medidor de amenaza, igual
+			end
+			if t.escala then d.hub.scale = t.escala; if P.Hub and P.Hub.frame then P.Hub.frame:SetScale(t.escala) end end
+			UI.RefreshFonts(); UI.RefreshBars()
+			if P.Agro and P.Agro.Apply and P.db.agro then P.Agro:Apply() end
+		end,
+	}
 end

@@ -4,7 +4,7 @@
 ## Notes: Raid tools with a threat meter at the core: threat meter, boss plans, raid notes, composition, rules, blessings, raid status, cooldowns, pull tracker, loot master, routes and much more. Merged with Wargames Raid Tools.
 ## Notes-esES: Herramientas de banda con el medidor de amenaza como pieza central: medidor de amenaza con avisos y perfiles, planes de jefe, nota de banda, composición, reglas, bendiciones, estado de la banda, enfriamientos, quién tiró, vigías de combate, marcas, pizarra táctica, maestro despojador, rutas de mazmorra y mucho más. Incluye Wargames Raid Tools.
 ## Notes-esMX: Herramientas de banda con el medidor de amenaza como pieza central: medidor de amenaza con avisos y perfiles, planes de jefe, nota de banda, composición, reglas, bendiciones, estado de la banda, enfriamientos, quién tiró, vigías de combate, marcas, pizarra táctica, maestro despojador, rutas de mazmorra y mucho más. Incluye Wargames Raid Tools.
-## Version: 3.0.4
+## Version: 3.1.0
 ## X-License: Todos los derechos reservados (ver LICENCIA.txt)
 ## IconTexture: Interface\AddOns\PathwatchRaidTools\Media\Logo
 ## SavedVariables: PathwatchRaidToolsDB, WargamesRaidToolsDB

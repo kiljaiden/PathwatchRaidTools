@@ -99,7 +99,7 @@ local function Bar(g, i)
   if b then return b end
   b = CreateFrame("Frame", nil, g)
   b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-  b.sb = CreateFrame("StatusBar", nil, b); b.sb:SetStatusBarTexture(P.MEDIA .. "Bar")
+  b.sb = CreateFrame("StatusBar", nil, b); UI.Barra(b.sb)
   b.sb.bg = UI.Tex(b.sb, "BACKGROUND", C.bg, 0.7); b.sb.bg:SetAllPoints()
   b.name = UI.Text(b.sb, 10, C.text, "OUTLINE"); b.name:SetPoint("LEFT", 4, 0)
   b.time = UI.Text(b.sb, 10, C.text, "OUTLINE"); b.time:SetPoint("RIGHT", -4, 0); b.time:SetJustifyH("RIGHT")
